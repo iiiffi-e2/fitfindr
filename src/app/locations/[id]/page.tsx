@@ -9,6 +9,8 @@ import { LocationMapWrapper } from "@/components/maps/location-map-wrapper";
 import { VotingButtons } from "@/components/voting/voting-buttons";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReviewList } from "@/components/reviews/review-list";
+import { LocationActionsMenu } from "@/components/locations/location-actions-menu";
+import { ClaimOwnershipButton } from "@/components/ownership/claim-ownership-button";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 
@@ -53,24 +55,42 @@ export default async function LocationDetailPage({ params }: Props) {
     ? location.votes.find((v) => v.userId === session.user.id)?.voteType || null
     : null;
 
+  const isOwner = session?.user?.id === location.createdByUserId;
+
   return (
     <div className="space-y-8">
       <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand">
-          {location.category.replaceAll("_", " ")}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-900">
-          {location.name}
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Created by{" "}
-          <Link
-            href={`/profile/${location.createdBy.id}`}
-            className="font-medium text-brand hover:underline"
-          >
-            {location.createdBy.name || "Anonymous"}
-          </Link>
-        </p>
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand">
+              {location.category.replaceAll("_", " ")}
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold text-slate-900">
+              {location.name}
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+              Created by{" "}
+              <Link
+                href={`/profile/${location.createdBy.id}`}
+                className="font-medium text-brand hover:underline"
+              >
+                {location.createdBy.name || "Anonymous"}
+              </Link>
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ClaimOwnershipButton
+              itemType="location"
+              itemId={location.id}
+              isOwner={isOwner}
+              isLoggedIn={!!session?.user}
+            />
+            <LocationActionsMenu
+              locationId={location.id}
+              isOwner={isOwner}
+            />
+          </div>
+        </div>
         <p className="mt-3 whitespace-pre-line text-slate-600">
           {location.description}
         </p>

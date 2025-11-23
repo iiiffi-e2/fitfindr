@@ -34,6 +34,17 @@ enum VoteType {
   DOWN
 }
 
+enum ClaimItemType {
+  LOCATION
+  EVENT
+}
+
+enum ClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -42,6 +53,7 @@ model User {
   image         String?
   passwordHash  String?
   bio           String?
+  isAdmin       Boolean   @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -53,6 +65,8 @@ model User {
   eventVotes    EventVote[]
   locationReviews LocationReview[]
   eventReviews    EventReview[]
+  ownershipClaims OwnershipClaim[] @relation("Claimer")
+  reviewedClaims OwnershipClaim[] @relation("Reviewer")
 }
 
 model Account {
@@ -202,4 +216,27 @@ model EventReview {
 
   @@index([eventId])
   @@index([userId])
+}
+
+model OwnershipClaim {
+  id                  String        @id @default(cuid())
+  userId              String
+  itemType            ClaimItemType
+  itemId              String
+  status              ClaimStatus   @default(PENDING)
+  justification       String
+  verificationDocuments Json?       // Array of document URLs
+  reviewedByUserId    String?
+  reviewedAt          DateTime?
+  adminNotes          String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  user        User   @relation("Claimer", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy  User?   @relation("Reviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([userId])
+  @@index([itemType, itemId])
+  @@unique([userId, itemType, itemId])
 }

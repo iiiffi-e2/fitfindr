@@ -7,6 +7,8 @@ import { LocationMapWrapper } from "@/components/maps/location-map-wrapper";
 import { VotingButtons } from "@/components/voting/voting-buttons";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReviewList } from "@/components/reviews/review-list";
+import { EventActionsMenu } from "@/components/events/event-actions-menu";
+import { ClaimOwnershipButton } from "@/components/ownership/claim-ownership-button";
 import prisma from "@/lib/prisma";
 import { formatDateRange } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/session";
@@ -46,24 +48,39 @@ export default async function EventDetailPage({ params }: Props) {
     ? event.votes.find((v) => v.userId === session.user.id)?.voteType || null
     : null;
 
+  const isOwner = session?.user?.id === event.createdByUserId;
+
   return (
     <div className="space-y-8">
       <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand">
-          {event.eventType}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-900">
-          {event.title}
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Created by{" "}
-          <Link
-            href={`/profile/${event.createdBy.id}`}
-            className="font-medium text-brand hover:underline"
-          >
-            {event.createdBy.name || "Anonymous"}
-          </Link>
-        </p>
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand">
+              {event.eventType}
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold text-slate-900">
+              {event.title}
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+              Created by{" "}
+              <Link
+                href={`/profile/${event.createdBy.id}`}
+                className="font-medium text-brand hover:underline"
+              >
+                {event.createdBy.name || "Anonymous"}
+              </Link>
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ClaimOwnershipButton
+              itemType="event"
+              itemId={event.id}
+              isOwner={isOwner}
+              isLoggedIn={!!session?.user}
+            />
+            <EventActionsMenu eventId={event.id} isOwner={isOwner} />
+          </div>
+        </div>
         <p className="mt-3 text-slate-600">{event.description}</p>
 
         <div className="mt-4">

@@ -54,6 +54,14 @@ export function SiteHeader({ session }: Props) {
           <div className="flex items-center gap-2 text-sm">
             {session ? (
               <>
+                {(session.user as any).isAdmin && (
+                  <Link
+                    href="/admin/claims"
+                    className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-200"
+                  >
+                    Admin
+                  </Link>
+                )}
                 <Link
                   href="/profile"
                   className="hidden text-slate-900 hover:text-brand hover:underline sm:inline"

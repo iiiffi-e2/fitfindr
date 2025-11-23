@@ -12,6 +12,7 @@ async function main() {
     process.exit(1);
   }
 
+  await prisma.ownershipClaim.deleteMany();
   await prisma.eventReview.deleteMany();
   await prisma.locationReview.deleteMany();
   await prisma.eventVote.deleteMany();
@@ -28,6 +29,7 @@ async function main() {
       email: "demo@fitfindr.com",
       passwordHash,
       bio: "Fitness enthusiast and community organizer. Love finding new spots to work out and connecting with fellow fitness lovers!",
+      isAdmin: true,
     },
   });
 
